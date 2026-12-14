@@ -1,0 +1,1168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investment Process Record System — Prototype</title>
+<meta name="description" content="Clickable prototype of the vélezreyes+ investment process record system, with invented sample data. Switch roles to walk a case from screening to implementation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&amp;family=Roboto:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1155CC}a:hover{color:#0B3D91}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #A62BFF;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript><p style="padding: 24px; font-family: Roboto, Arial, sans-serif">This prototype needs JavaScript to run.</p></noscript>
+<template id="tpl">
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #F7F6F0; color: #444746; font-family: Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.5">
+
+<div style="background: #0A0A0A; border-bottom: 1px solid #2A2A2A; padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px">
+<a href="/" style="color: #F2F2F2; font-size: 13px; text-decoration: underline; margin-right: 6px">← All projects</a><span style="font: 700 11px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: #F3FF00">Prototype · view as</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="[[roles]]" as="r" hint-placeholder-count="6">
+<button type="button" onClick="[[r.pick]]" style="[[r.style]]">[[r.label]]</button>
+</sc-for>
+</div>
+<span style="margin-left: auto; font-size: 12px; color: #BDBDBD">Invented sample data · today is 17 Nov 2026</span>
+</div>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<nav aria-label="Main" style="[[navStyle]]">
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 0 6px">
+<span style="font: 700 22px/1 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #FFFFFF; letter-spacing: -0.01em">vélezreyes<span style="color: #F3FF00">+</span></span>
+<span style="font-size: 12px; color: #BDBDBD">Investment process</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="[[navItems]]" as="n" hint-placeholder-count="3">
+<button type="button" onClick="[[n.go]]" style="[[n.style]]"><span>[[n.label]]</span><sc-if value="[[n.hasBadge]]" hint-placeholder-val="[[true]]"><span style="min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: #F3FF00; color: #0A0A0A; font: 700 12px/24px Montserrat, 'Helvetica Neue', Arial, sans-serif; text-align: center; box-sizing: border-box">[[n.badge]]</span></sc-if></button>
+</sc-for>
+</div>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; background: #1A1A1A">
+<span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 50%; background: #A62BFF; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font: 600 13px/1 Montserrat, 'Helvetica Neue', Arial, sans-serif; flex: none">[[me.initials]]</span>
+<div style="display: flex; flex-direction: column; min-width: 0">
+<span style="color: #FFFFFF; font-weight: 500; font-size: 14px">[[me.name]]</span>
+<span style="color: #BDBDBD; font-size: 12px">[[me.roleLine]]</span>
+</div>
+</div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px clamp(16px, 3vw, 40px) 72px; box-sizing: border-box">
+<div style="width: 100%; max-width: [[mainMax]]; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+<sc-if value="[[isTasks]]" hint-placeholder-val="[[true]]">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<header style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font: 700 28px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">My tasks</h1>
+<p style="margin: 0; color: #5F6360">Cases where it’s your turn to act. The system notifies you when a case reaches you.</p>
+</header>
+<sc-if value="[[hasAlerts]]" hint-placeholder-val="[[true]]">
+<section aria-label="Alerts" style="background: #FEF0EE; border: 1px solid #F4C7C1; border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font: 600 15px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #8A1C12">Stages over their target duration</h2>
+<sc-for list="[[alerts]]" as="a" hint-placeholder-count="2">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; border-top: 1px solid #F4C7C1; padding-top: 10px">
+<span style="color: #5A1D16; font-size: 14px; flex: 1 1 360px"><strong>[[a.org]]</strong> · [[a.text]]</span>
+<button type="button" onClick="[[a.open]]" style="appearance: none; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #B42318; background: #FFFFFF; color: #8A1C12; font: 600 13px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; cursor: pointer">Open case</button>
+</div>
+</sc-for>
+</section>
+</sc-if>
+<sc-if value="[[hasTasks]]" hint-placeholder-val="[[true]]">
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 16px">
+<sc-for list="[[tasks]]" as="t" hint-placeholder-count="3">
+<article style="background: #FFFFFF; border: 1px solid #E2E0D5; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap">
+<span style="font: 600 12px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #5B0F99">[[t.stage]]</span>
+<sc-if value="[[t.overdue]]" hint-placeholder-val="[[false]]"><span style="display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; background: #FEE4E2; color: #8A1C12; font: 600 12px/1 Montserrat, 'Helvetica Neue', Arial, sans-serif">Over target</span></sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font: 600 18px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">[[t.title]]</h2>
+<p style="margin: 0; font-size: 14px">[[t.org]] · [[t.project]]</p>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: auto">
+<span style="font-size: 13px; color: #5F6360">[[t.days]]</span>
+<button type="button" onClick="[[t.open]]" style="appearance: none; border: 0; border-radius: 10px; min-height: 44px; padding: 0 18px; background: #A62BFF; color: #FFFFFF; font: 600 14px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; cursor: pointer">Open case</button>
+</div>
+</article>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="[[noTasks]]" hint-placeholder-val="[[false]]">
+<div style="padding: 36px 24px; border: 1px dashed #CFCDC2; border-radius: 14px; text-align: center; color: #5F6360; background: #FFFFFF">Nothing is waiting on you right now. You’ll be notified when a case needs your action.</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="[[isPipeline]]" hint-placeholder-val="[[false]]">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<header style="display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font: 700 28px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">All cases</h1>
+<p style="margin: 0; color: #5F6360">Every case, the stage it is in and what was decided.</p>
+</div>
+<sc-if value="[[isAL]]" hint-placeholder-val="[[true]]">
+<button type="button" onClick="[[goNew]]" style="appearance: none; border: 0; border-radius: 10px; min-height: 44px; padding: 0 18px; background: #A62BFF; color: #FFFFFF; font: 600 14px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; cursor: pointer">New case</button>
+</sc-if>
+</header>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 10px">
+<sc-for list="[[stageCards]]" as="s" hint-placeholder-count="7">
+<button type="button" onClick="[[s.pick]]" style="[[s.style]]"><span style="font: 600 12px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #444746">[[s.kicker]]</span><span style="font: 700 26px/1.1 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">[[s.count]]</span><span style="font-size: 12px; color: #5F6360">[[s.sub]]</span></button>
+</sc-for>
+</div>
+<div role="group" aria-label="Filter by sector" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="[[sectorPills]]" as="p" hint-placeholder-count="3">
+<button type="button" onClick="[[p.pick]]" style="[[p.style]]">[[p.label]]</button>
+</sc-for>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E2E0D5; border-radius: 14px; overflow-x: auto">
+<div style="min-width: 1060px">
+<div style="display: grid; grid-template-columns: minmax(210px, 2fr) minmax(150px, 1.3fr) 120px 110px 160px minmax(230px, 2fr) 130px; gap: 12px; padding: 12px 18px; background: #F7F6F0; font: 600 12px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #444746; text-transform: uppercase; letter-spacing: 0.04em">
+<span>Organization · project</span><span>Sector</span><span>Type</span><span>Amount</span><span>Stage</span><span>Current step · owner</span><span>Time in stage</span>
+</div>
+<sc-for list="[[rows]]" as="row" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: minmax(210px, 2fr) minmax(150px, 1.3fr) 120px 110px 160px minmax(230px, 2fr) 130px; gap: 12px; padding: 14px 18px; border-top: 1px solid #EFEDE4; align-items: start; font-size: 14px">
+<div style="display: flex; flex-direction: column; gap: 2px; align-items: flex-start">
+<button type="button" onClick="[[row.open]]" style="appearance: none; background: none; border: 0; padding: 0; min-height: 24px; font: 600 15px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #5B0F99; cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 3px">[[row.org]]</button>
+<span style="font-size: 13px; color: #5F6360">[[row.project]]</span>
+</div>
+<span>[[row.sector]]</span>
+<span>[[row.type]]</span>
+<span>[[row.amount]]</span>
+<span style="color: #1A1A1A; font-weight: 500">[[row.stage]]</span>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="color: #1A1A1A">[[row.step]]</span><span style="font-size: 13px; color: #5F6360">[[row.owner]]</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start"><span>[[row.days]]</span><sc-if value="[[row.overdue]]" hint-placeholder-val="[[false]]"><span style="display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; background: #FEE4E2; color: #8A1C12; font: 600 12px/1 Montserrat, 'Helvetica Neue', Arial, sans-serif">Over target</span></sc-if></div>
+</div>
+</sc-for>
+<sc-if value="[[noRows]]" hint-placeholder-val="[[false]]">
+<p style="margin: 0; padding: 28px 18px; border-top: 1px solid #EFEDE4; color: #5F6360; text-align: center">No cases match these filters.</p>
+</sc-if>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="[[isNew]]" hint-placeholder-val="[[false]]">
+<div style="display: flex; flex-direction: column; gap: 20px; max-width: 760px">
+<header style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font: 700 28px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">New case</h1>
+<p style="margin: 0; color: #5F6360">Create the case once the opportunity looks interesting, after reviewing materials and talking with the organization. The organization provides everything else in the Concept Note.</p>
+</header>
+<div style="background: #FFFFFF; border: 1px solid #E2E0D5; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="nc-org" style="font: 600 13px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">Organization name</label>
+<input id="nc-org" type="text" value="[[nc.org]]" onChange="[[onOrg]]" style="min-height: 44px; padding: 0 12px; border: 1px solid #CFCDC2; border-radius: 10px; font: 400 15px Roboto, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A; background: #FFFFFF; box-sizing: border-box; width: 100%">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="nc-project" style="font: 600 13px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">Project name</label>
+<input id="nc-project" type="text" value="[[nc.project]]" onChange="[[onProject]]" style="min-height: 44px; padding: 0 12px; border: 1px solid #CFCDC2; border-radius: 10px; font: 400 15px Roboto, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A; background: #FFFFFF; box-sizing: border-box; width: 100%">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="nc-sector" style="font: 600 13px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">Sector</label>
+<select id="nc-sector" value="[[nc.sector]]" onChange="[[onSector]]" style="min-height: 44px; padding: 0 12px; border: 1px solid #CFCDC2; border-radius: 10px; font: 400 15px Roboto, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A; background: #FFFFFF; box-sizing: border-box; width: 100%">
+<option value="Education &amp; EdTech">Education &amp; EdTech</option>
+<option value="Public Leadership &amp; Innovation">Public Leadership &amp; Innovation</option>
+</select>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="nc-type" style="font: 600 13px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">Investment type</label>
+<select id="nc-type" value="[[nc.type]]" onChange="[[onType]]" style="min-height: 44px; padding: 0 12px; border: 1px solid #CFCDC2; border-radius: 10px; font: 400 15px Roboto, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A; background: #FFFFFF; box-sizing: border-box; width: 100%">
+<option value="Grant">Grant</option>
+<option value="Impact investment">Impact investment</option>
+</select>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="nc-contact" style="font: 600 13px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">Point of contact name</label>
+<input id="nc-contact" type="text" value="[[nc.contact]]" onChange="[[onContact]]" style="min-height: 44px; padding: 0 12px; border: 1px solid #CFCDC2; border-radius: 10px; font: 400 15px Roboto, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A; background: #FFFFFF; box-sizing: border-box; width: 100%">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="nc-email" style="font: 600 13px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">Point of contact email</label>
+<input id="nc-email" type="email" value="[[nc.email]]" onChange="[[onEmail]]" style="min-height: 44px; padding: 0 12px; border: 1px solid #CFCDC2; border-radius: 10px; font: 400 15px Roboto, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A; background: #FFFFFF; box-sizing: border-box; width: 100%">
+</div>
+</div>
+<sc-if value="[[hasNcError]]" hint-placeholder-val="[[false]]">
+<p role="alert" style="margin: 0; padding: 10px 14px; border-radius: 10px; background: #FEE4E2; color: #8A1C12; font-size: 14px">[[ncError]]</p>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<button type="button" onClick="[[createCase]]" style="appearance: none; border: 0; border-radius: 10px; min-height: 44px; padding: 0 18px; background: #A62BFF; color: #FFFFFF; font: 600 14px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; cursor: pointer">Create case</button>
+<button type="button" onClick="[[cancelNew]]" style="appearance: none; border: 1px solid #CFCDC2; border-radius: 10px; min-height: 44px; padding: 0 18px; background: #FFFFFF; color: #1A1A1A; font: 600 14px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; cursor: pointer">Cancel</button>
+<span style="font-size: 13px; color: #5F6360">The case starts in 01 Screening, ready to request the Concept Note.</span>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="[[isCase]]" hint-placeholder-val="[[false]]">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div><button type="button" onClick="[[backToCases]]" style="appearance: none; background: none; border: 0; padding: 0; min-height: 32px; font: 600 14px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #5B0F99; cursor: pointer">← All cases</button></div>
+<header style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-start">
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1 1 420px">
+<span style="font: 700 12px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #5B0F99">[[cv.stageLine]]</span>
+<h1 style="margin: 0; font: 700 30px/1.15 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">[[cv.org]]</h1>
+<p style="margin: 0; font-size: 16px; color: #444746">[[cv.project]]</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border-radius: 999px; background: #EFEFE4; color: #2B2D2C; font-size: 13px">[[cv.sector]]</span>
+<span style="display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border-radius: 999px; background: #EFEFE4; color: #2B2D2C; font-size: 13px">[[cv.type]]</span>
+<span style="display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border-radius: 999px; background: #EFEFE4; color: #2B2D2C; font-size: 13px">[[cv.amount]]</span>
+<span style="display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border-radius: 999px; background: #EFEFE4; color: #2B2D2C; font-size: 13px">Area Lead: [[cv.al]]</span>
+</div>
+</div>
+<sc-if value="[[cv.canClose]]" hint-placeholder-val="[[false]]">
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-end">
+<sc-if value="[[cv.notConfirming]]" hint-placeholder-val="[[true]]">
+<button type="button" onClick="[[askClose]]" style="appearance: none; border: 1px solid #CFCDC2; border-radius: 10px; min-height: 44px; padding: 0 16px; background: #FFFFFF; color: #1A1A1A; font: 600 14px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; cursor: pointer">Close case…</button>
+</sc-if>
+<sc-if value="[[cv.confirming]]" hint-placeholder-val="[[false]]">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; padding: 12px; border-radius: 12px; background: #FFFFFF; border: 1px solid #F4C7C1; max-width: 420px">
+<span style="font-size: 14px; color: #5A1D16; flex: 1 1 200px">Closing is final and only the Area Lead can do it. Close this case?</span>
+<button type="button" onClick="[[doClose]]" style="appearance: none; border: 0; border-radius: 10px; min-height: 44px; padding: 0 16px; background: #B42318; color: #FFFFFF; font: 600 14px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; cursor: pointer">Close case</button>
+<button type="button" onClick="[[cancelClose]]" style="appearance: none; border: 1px solid #CFCDC2; border-radius: 10px; min-height: 44px; padding: 0 16px; background: #FFFFFF; color: #1A1A1A; font: 600 14px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; cursor: pointer">Cancel</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</header>
+
+<ol aria-label="Process stages" style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="[[stepper]]" as="s" hint-placeholder-count="5">
+<li style="[[s.style]]"><span style="font: 700 12px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0.06em">[[s.num]]</span><span style="font: 600 14px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif">[[s.label]]</span><span style="font-size: 12px">[[s.sub]]</span></li>
+</sc-for>
+</ol>
+
+<section aria-label="Next action" style="[[next.cardStyle]]">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: center">
+<span style="font: 700 12px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #5B0F99">[[next.kicker]]</span>
+<sc-if value="[[next.hasOwner]]" hint-placeholder-val="[[true]]"><span style="font-size: 13px; color: #5F6360">[[next.owner]]</span></sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font: 700 20px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">[[next.title]]</h2>
+<p style="margin: 0; max-width: 78ch">[[next.desc]]</p>
+</div>
+<sc-if value="[[next.isPrincipals]]" hint-placeholder-val="[[false]]">
+<div style="background: #F7F6F0; border: 1px solid #E2E0D5; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<span style="font: 600 14px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">[[next.ruleText]]</span>
+<span style="font-size: 14px">[[next.ruleWhy]]</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" onClick="[[dlOnePager]]" style="appearance: none; border: 1px solid #CFCDC2; border-radius: 10px; min-height: 44px; padding: 0 16px; background: #FFFFFF; color: #1A1A1A; font: 600 13px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; cursor: pointer">Download One-Pager (Google Doc)</button>
+<button type="button" onClick="[[dlMemo]]" style="appearance: none; border: 1px solid #CFCDC2; border-radius: 10px; min-height: 44px; padding: 0 16px; background: #FFFFFF; color: #1A1A1A; font: 600 13px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; cursor: pointer">Download Memo (Google Doc)</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="[[next.canAct]]" hint-placeholder-val="[[true]]">
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<sc-for list="[[next.actions]]" as="a" hint-placeholder-count="1">
+<button type="button" onClick="[[a.run]]" style="[[a.style]]">[[a.label]]</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="[[next.waiting]]" hint-placeholder-val="[[false]]">
+<p style="margin: 0; padding: 12px 14px; border-radius: 10px; background: #EFEFE4; color: #3F4240; font-size: 14px">[[next.waitingText]]</p>
+</sc-if>
+</section>
+
+<div role="group" aria-label="Case sections" style="display: flex; gap: 22px; border-bottom: 1px solid #E2E0D5; overflow-x: auto">
+<sc-for list="[[tabs]]" as="t" hint-placeholder-count="7">
+<button type="button" onClick="[[t.pick]]" style="[[t.style]]">[[t.label]]</button>
+</sc-for>
+</div>
+
+<sc-if value="[[isOverview]]" hint-placeholder-val="[[true]]">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 16px">
+<section style="background: #FFFFFF; border: 1px solid #E2E0D5; border-radius: 14px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font: 700 17px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">Intake · six fields</h2>
+<p style="margin: 0 0 6px; font-size: 13px; color: #5F6360">Recorded when the Area Lead created the case.</p>
+<div style="display: flex; flex-direction: column">
+<sc-for list="[[intake]]" as="r" hint-placeholder-count="6">
+<div style="display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 10px 0; border-top: 1px solid #EFEDE4"><span style="flex: 1 1 160px; color: #5F6360; font-size: 14px">[[r.k]]</span><span style="flex: 2 1 200px; color: #1A1A1A; font-size: 14px; font-weight: 500; overflow-wrap: anywhere">[[r.v]]</span></div>
+</sc-for>
+</div>
+</section>
+<section style="background: #FFFFFF; border: 1px solid #E2E0D5; border-radius: 14px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font: 700 17px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">Case record</h2>
+<p style="margin: 0 0 6px; font-size: 13px; color: #5F6360">Updated as each decision is recorded.</p>
+<div style="display: flex; flex-direction: column">
+<sc-for list="[[record]]" as="r" hint-placeholder-count="8">
+<div style="display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 10px 0; border-top: 1px solid #EFEDE4"><span style="flex: 1 1 160px; color: #5F6360; font-size: 14px">[[r.k]]</span><span style="flex: 2 1 200px; color: #1A1A1A; font-size: 14px; font-weight: 500; overflow-wrap: anywhere">[[r.v]]</span></div>
+</sc-for>
+</div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="[[isActivity]]" hint-placeholder-val="[[false]]">
+<section style="background: #FFFFFF; border: 1px solid #E2E0D5; border-radius: 14px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font: 700 17px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">Activity</h2>
+<p style="margin: 0 0 6px; font-size: 13px; color: #5F6360">Every request, decision and record, newest first.</p>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+<sc-for list="[[history]]" as="h" hint-placeholder-count="4">
+<li style="display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 12px 0; border-top: 1px solid #EFEDE4"><span style="flex: 0 0 110px; font-size: 13px; color: #5F6360">[[h.date]]</span><div style="flex: 1 1 300px; display: flex; flex-direction: column"><span style="color: #1A1A1A; font-size: 14px">[[h.text]]</span><span style="font-size: 13px; color: #5F6360">[[h.who]]</span></div></li>
+</sc-for>
+</ol>
+</section>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="[[isOrg]]" hint-placeholder-val="[[false]]">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<header style="background: #0A0A0A; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 10px; color: #E6E6E6">
+<span style="font: 700 18px/1 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #FFFFFF">vélezreyes<span style="color: #F3FF00">+</span></span>
+<h1 style="margin: 0; font: 700 28px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #FFFFFF">Numera Learning</h1>
+<p style="margin: 0; color: #E6E6E6">Your space with vélezreyes+ for Numera Tutor scale-up in Peru. Everything we need from you is here.</p>
+<p style="margin: 0; color: #F3FF00; font-weight: 500">[[orgStatus]]</p>
+<p style="margin: 0; font-size: 13px; color: #BDBDBD">Your contact: Laura Méndez, Area Lead · Education &amp; EdTech</p>
+</header>
+<sc-if value="[[isOrgHome]]" hint-placeholder-val="[[true]]">
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font: 600 18px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">What you need to do</h2>
+<sc-for list="[[orgItems]]" as="it" hint-placeholder-count="4">
+<article style="background: #FFFFFF; border: 1px solid #E2E0D5; border-radius: 14px; padding: 18px 20px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between">
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center"><h3 style="margin: 0; font: 600 16px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">[[it.title]]</h3><span style="[[it.chipStyle]]">[[it.status]]</span></div>
+<p style="margin: 0; font-size: 14px">[[it.desc]]</p>
+</div>
+<sc-if value="[[it.canOpen]]" hint-placeholder-val="[[true]]"><button type="button" onClick="[[it.open]]" style="[[it.btnStyle]]">[[it.btnLabel]]</button></sc-if>
+</article>
+</sc-for>
+</section>
+</sc-if>
+<sc-if value="[[isOrgDoc]]" hint-placeholder-val="[[false]]">
+<div><button type="button" onClick="[[orgBack]]" style="appearance: none; background: none; border: 0; padding: 0; min-height: 32px; font: 600 14px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #5B0F99; cursor: pointer">← Back to your space</button></div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="[[showDoc]]" hint-placeholder-val="[[false]]">
+<article style="background: #FFFFFF; border: 1px solid #E2E0D5; border-radius: 16px; padding: clamp(20px, 4vw, 40px); display: flex; flex-direction: column; gap: 24px">
+<header style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-start; padding-bottom: 20px; border-bottom: 1px solid #E2E0D5">
+<div style="display: flex; flex-direction: column; gap: 6px; flex: 1 1 320px; min-width: 0">
+<span style="font: 700 12px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #5B0F99">[[doc.kicker]]</span>
+<h2 style="margin: 0; font: 700 24px/1.25 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">[[doc.title]]</h2>
+<sc-if value="[[doc.hasMeta]]" hint-placeholder-val="[[true]]"><span style="font-size: 14px; color: #5F6360">[[doc.meta]]</span></sc-if>
+</div>
+<sc-if value="[[doc.canDownload]]" hint-placeholder-val="[[false]]">
+<button type="button" onClick="[[doc.download]]" style="appearance: none; border: 1px solid #CFCDC2; border-radius: 10px; min-height: 44px; padding: 0 16px; background: #FFFFFF; color: #1A1A1A; font: 600 13px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; cursor: pointer">Download as Google Doc</button>
+</sc-if>
+</header>
+<sc-if value="[[doc.hasNote]]" hint-placeholder-val="[[false]]">
+<p style="margin: 0; padding: 12px 14px; border-radius: 10px; background: #EFEFE4; color: #3F4240; font-size: 14px">[[doc.note]]</p>
+</sc-if>
+<sc-if value="[[doc.isEmpty]]" hint-placeholder-val="[[false]]">
+<div style="padding: 32px 20px; border: 1px dashed #CFCDC2; border-radius: 12px; text-align: center; color: #5F6360">[[doc.emptyText]]</div>
+</sc-if>
+<sc-for list="[[doc.sections]]" as="sec" hint-placeholder-count="3">
+<section style="display: flex; flex-direction: column; gap: 12px">
+<sc-if value="[[sec.isPageMark]]" hint-placeholder-val="[[false]]">
+<div style="padding: 10px 14px; border-radius: 10px; background: #0A0A0A; color: #F3FF00; font: 600 13px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0.04em">[[sec.heading]]</div>
+</sc-if>
+<sc-if value="[[sec.isNormal]]" hint-placeholder-val="[[true]]">
+<h3 style="margin: 0; font: 700 17px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #1A1A1A">[[sec.heading]]</h3>
+</sc-if>
+<sc-if value="[[sec.hasIntro]]" hint-placeholder-val="[[false]]">
+<p style="margin: 0; font-size: 13px; color: #5F6360; font-style: italic">[[sec.intro]]</p>
+</sc-if>
+<sc-if value="[[sec.hasRows]]" hint-placeholder-val="[[true]]">
+<div style="border: 1px solid #E2E0D5; border-radius: 12px; overflow: hidden">
+<sc-for list="[[sec.rows]]" as="r" hint-placeholder-count="4">
+<div style="display: flex; flex-wrap: wrap; border-top: 1px solid #E2E0D5; margin-top: -1px">
+<div style="flex: 1 1 220px; background: #F7F6F0; padding: 10px 14px; font-size: 14px; font-weight: 500; color: #1A1A1A">[[r.k]]</div>
+<div style="flex: 999 1 320px; padding: 10px 14px; font-size: 14px; color: #2B2D2C; white-space: pre-line; overflow-wrap: anywhere">[[r.v]]</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="[[sec.hasText]]" hint-placeholder-val="[[false]]">
+<p style="margin: 0; font-size: 15px; color: #2B2D2C; white-space: pre-line; max-width: 82ch">[[sec.text]]</p>
+</sc-if>
+<sc-if value="[[sec.hasBullets]]" hint-placeholder-val="[[false]]">
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="[[sec.bullets]]" as="b" hint-placeholder-count="3">
+<li style="font-size: 15px; color: #2B2D2C">[[b.t]]</li>
+</sc-for>
+</ul>
+</sc-if>
+<sc-if value="[[sec.hasScores]]" hint-placeholder-val="[[false]]">
+<div style="overflow-x: auto; border: 1px solid #E2E0D5; border-radius: 12px">
+<div style="min-width: 640px">
+<div style="display: grid; grid-template-columns: minmax(160px, 1.1fr) minmax(260px, 2.4fr) 90px; gap: 12px; padding: 10px 14px; background: #F7F6F0; font: 600 12px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #444746; text-transform: uppercase; letter-spacing: 0.04em"><span>Criterion</span><span>Rationale</span><span>Score</span></div>
+<sc-for list="[[sec.scores]]" as="sc" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: minmax(160px, 1.1fr) minmax(260px, 2.4fr) 90px; gap: 12px; padding: 12px 14px; border-top: 1px solid #EFEDE4; font-size: 14px"><span style="font-weight: 600; color: #1A1A1A">[[sc.name]]</span><span style="color: #2B2D2C">[[sc.why]]</span><span style="font: 700 15px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #5B0F99">[[sc.score]]</span></div>
+</sc-for>
+<div style="display: grid; grid-template-columns: minmax(160px, 1.1fr) minmax(260px, 2.4fr) 90px; gap: 12px; padding: 12px 14px; border-top: 1px solid #E2E0D5; background: #F3E8FF; font-size: 14px"><span style="font-weight: 700; color: #1A1A1A">Total</span><span style="color: #3F2A55">Stored in the case so opportunities can be compared side by side.</span><span style="font: 700 15px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #5B0F99">[[sec.total]]</span></div>
+</div>
+</div>
+</sc-if>
+<sc-if value="[[sec.hasRisks]]" hint-placeholder-val="[[false]]">
+<div style="overflow-x: auto; border: 1px solid #E2E0D5; border-radius: 12px">
+<div style="min-width: 720px">
+<div style="display: grid; grid-template-columns: minmax(200px, 1.6fr) 110px 100px minmax(240px, 2.2fr); gap: 12px; padding: 10px 14px; background: #F7F6F0; font: 600 12px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #444746; text-transform: uppercase; letter-spacing: 0.04em"><span>Risk</span><span>Likelihood</span><span>Impact</span><span>How it will be addressed</span></div>
+<sc-for list="[[sec.risks]]" as="rk" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: minmax(200px, 1.6fr) 110px 100px minmax(240px, 2.2fr); gap: 12px; padding: 12px 14px; border-top: 1px solid #EFEDE4; font-size: 14px; color: #2B2D2C"><span style="font-weight: 600; color: #1A1A1A">[[rk.risk]]</span><span>[[rk.l]]</span><span>[[rk.i]]</span><span>[[rk.how]]</span></div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</section>
+</sc-for>
+<sc-if value="[[doc.isForm]]" hint-placeholder-val="[[false]]">
+<footer style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding-top: 20px; border-top: 1px solid #E2E0D5">
+<sc-if value="[[doc.canSubmit]]" hint-placeholder-val="[[true]]">
+<span style="font-size: 14px; color: #5F6360; flex: 1 1 280px">Submitting sends your answers to vélezreyes+ and notifies your Area Lead.</span>
+<button type="button" onClick="[[doc.submit]]" style="appearance: none; border: 0; border-radius: 10px; min-height: 44px; padding: 0 20px; background: #A62BFF; color: #FFFFFF; font: 600 14px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; cursor: pointer">[[doc.submitLabel]]</button>
+</sc-if>
+<sc-if value="[[doc.isSubmitted]]" hint-placeholder-val="[[false]]">
+<span style="display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 999px; background: #E3F8EC; color: #0F6B3C; font: 600 13px/1.3 Montserrat, 'Helvetica Neue', Arial, sans-serif">[[doc.submittedText]]</span>
+</sc-if>
+</footer>
+</sc-if>
+</article>
+</sc-if>
+
+</div>
+</main>
+</div>
+
+<sc-if value="[[hasToast]]" hint-placeholder-val="[[false]]">
+<div role="status" style="position: fixed; right: 20px; bottom: 20px; max-width: min(420px, calc(100% - 40px)); background: #0A0A0A; color: #FFFFFF; border-radius: 12px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); z-index: 10">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #F3FF00; margin-top: 6px; flex: none"></span>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font: 600 12px/1.2 Montserrat, 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #F3FF00">[[toastTitle]]</span><span style="font-size: 14px">[[toast]]</span></div>
+</div>
+</sc-if>
+
+</div>
+</template>
+<script>
+/* Minimal renderer for this prototype: [[holes]], <sc-if value>, <sc-for list as>, onClick/onChange. */
+(function () {
+  function DCLogic(props) { this.props = props || {}; this.state = {}; }
+  DCLogic.prototype.setState = function (patch) {
+    this.state = Object.assign({}, this.state, typeof patch === "function" ? patch(this.state) : patch);
+    if (window.__dcSchedule) window.__dcSchedule();
+  };
+  window.DCLogic = DCLogic;
+
+  function strip(s) { var m = /^\s*\[\[([\s\S]*?)\]\]\s*$/.exec(s || ""); return m ? m[1] : s; }
+  function lookup(expr, scopes) {
+    expr = (expr || "").trim();
+    if (expr === "true") return true;
+    if (expr === "false") return false;
+    var parts = expr.split(".");
+    for (var i = scopes.length - 1; i >= 0; i--) {
+      var sc = scopes[i];
+      if (sc && Object.prototype.hasOwnProperty.call(sc, parts[0])) {
+        var v = sc;
+        for (var j = 0; j < parts.length; j++) v = v == null ? undefined : v[parts[j]];
+        return v;
+      }
+    }
+    return undefined;
+  }
+  function interp(str, scopes) {
+    return str.replace(/\[\[([\s\S]*?)\]\]/g, function (m, e) { var v = lookup(e, scopes); return v == null ? "" : String(v); });
+  }
+  function processNode(node, scopes) {
+    var kids = Array.prototype.slice.call(node.childNodes);
+    for (var k = 0; k < kids.length; k++) {
+      var child = kids[k];
+      if (child.nodeType === 3) { if (child.data.indexOf("[[") >= 0) child.data = interp(child.data, scopes); continue; }
+      if (child.nodeType !== 1) continue;
+      var tag = child.tagName.toLowerCase();
+      if (tag === "sc-if") {
+        var frag = document.createDocumentFragment();
+        if (lookup(strip(child.getAttribute("value")), scopes)) {
+          while (child.firstChild) frag.appendChild(child.firstChild);
+          processNode(frag, scopes);
+        }
+        child.parentNode.replaceChild(frag, child);
+        continue;
+      }
+      if (tag === "sc-for") {
+        var list = lookup(strip(child.getAttribute("list")), scopes) || [];
+        var as = child.getAttribute("as") || "item";
+        var out = document.createDocumentFragment();
+        for (var i = 0; i < list.length; i++) {
+          var f = document.createDocumentFragment();
+          for (var c = 0; c < child.childNodes.length; c++) f.appendChild(child.childNodes[c].cloneNode(true));
+          var scope = {}; scope[as] = list[i];
+          processNode(f, scopes.concat([scope]));
+          out.appendChild(f);
+        }
+        child.parentNode.replaceChild(out, child);
+        continue;
+      }
+      var selectValue = null;
+      var attrs = Array.prototype.slice.call(child.attributes);
+      for (var a = 0; a < attrs.length; a++) {
+        var name = attrs[a].name, val = attrs[a].value;
+        if (/^hint-/.test(name)) { child.removeAttribute(name); continue; }
+        if (/^on[a-z]+$/.test(name)) {
+          var fn = lookup(strip(val), scopes);
+          child.removeAttribute(name);
+          if (typeof fn === "function") {
+            var ev = name.slice(2);
+            if (ev === "change" && (tag === "input" || tag === "textarea")) ev = "input";
+            child.addEventListener(ev, fn);
+          }
+          continue;
+        }
+        if (val.indexOf("[[") >= 0) {
+          val = interp(val, scopes);
+          child.setAttribute(name, val);
+        }
+        if (tag === "select" && name === "value") selectValue = val;
+      }
+      processNode(child, scopes);
+      if (selectValue !== null) child.value = selectValue;
+    }
+  }
+
+  window.dcMount = function (Component, tplId, rootId) {
+    var tpl = document.getElementById(tplId), root = document.getElementById(rootId);
+    var comp = new Component({});
+    var scheduled = false;
+    function render() {
+      scheduled = false;
+      var active = document.activeElement, focusId = null, selStart = null, selEnd = null;
+      if (active && root.contains(active) && active.id) {
+        focusId = active.id;
+        try { selStart = active.selectionStart; selEnd = active.selectionEnd; } catch (e) {}
+      }
+      var frag = tpl.content.cloneNode(true);
+      processNode(frag, [comp.renderVals()]);
+      root.innerHTML = "";
+      root.appendChild(frag);
+      if (focusId) {
+        var el = document.getElementById(focusId);
+        if (el) {
+          el.focus();
+          try { if (selStart != null) el.setSelectionRange(selStart, selEnd); } catch (e) {}
+        }
+      }
+    }
+    window.__dcSchedule = function () {
+      if (scheduled) return;
+      scheduled = true;
+      Promise.resolve().then(render);
+    };
+    render();
+  };
+})();
+
+</script>
+<script>
+var TODAY = "17 Nov 2026";
+var HF = "Montserrat, 'Helvetica Neue', Arial, sans-serif";
+var BF = "Roboto, 'Helvetica Neue', Arial, sans-serif";
+
+var STAGES = [
+  { n: 1, label: "Screening", target: 14, sub: "Target 2 weeks" },
+  { n: 2, label: "Concept Note", target: 21, sub: "Target 3 weeks" },
+  { n: 3, label: "Memo", target: 14, sub: "Target 2 weeks" },
+  { n: 4, label: "Legal due diligence", target: 21, sub: "Target 3 weeks" },
+  { n: 5, label: "Implementation", target: 0, sub: "Length of the investment" }
+];
+
+var PEOPLE = {
+  AL1: { name: "Laura Méndez", short: "Area Lead", roleLine: "Area Lead · Education & EdTech", initials: "LM" },
+  AL2: { name: "Diego Salas", short: "Area Lead", roleLine: "Area Lead · Public Leadership & Innovation", initials: "DS" },
+  REV: { name: "Ana Rojas", short: "Reviewer", roleLine: "Reviewer", initials: "AR" },
+  CEO: { name: "Carolina Ríos", short: "CEO", roleLine: "Chief Executive Officer", initials: "CR" },
+  AD: { name: "Pablo Herrera", short: "AD", roleLine: "Administrative Director", initials: "PH" },
+  ORG: { name: "Camila Torres", short: "Organization", roleLine: "Numera Learning", initials: "CT" }
+};
+var ROLE_ORDER = ["AL1", "AL2", "REV", "CEO", "AD", "ORG"];
+
+var ORDER = ["cn_request", "cn_fill", "op_prepare", "rev_assign", "op_share", "crm", "op_revise", "op_validate", "red_close", "closed_red", "memo_draft", "memo_rev", "memo_rev_address", "memo_ceo", "memo_ceo_address", "memo_approve", "principals", "legal_request", "legal_upload", "trust", "award", "letter", "pa_prepare", "pa_sign", "kickoff", "report_due", "monitoring", "closed_done"];
+
+var S = {
+  cn_request: { stage: 1, owners: ["AL"], title: "Request the Concept Note", desc: "Send the Concept Note form to the organization’s space. The organization fills in every field itself; nothing is prefilled.", actions: [{ label: "Send Concept Note request", to: "cn_fill", log: "Requested the Concept Note from the organization", notify: "Concept Note form sent to {contact} (organization)" }] },
+  cn_fill: { stage: 1, owners: ["ORG"], title: "Organization completes the Concept Note", desc: "The organization fills in the form in its space. Its answers are stored in the case.", actions: [{ label: "Submit Concept Note", to: "op_prepare", log: "Submitted the Concept Note", notify: "{al} (Area Lead) notified: Concept Note received" }] },
+  op_prepare: { stage: 1, owners: ["AL"], title: "Prepare the Investment One-Pager", desc: "The Area Lead and Area Team draft the One-Pager in the case, using the Concept Note.", actions: [{ label: "Mark One-Pager ready", to: "rev_assign", log: "Drafted the One-Pager with the Area Team", notify: "One-Pager saved in the case" }] },
+  rev_assign: { stage: 1, owners: ["AL"], title: "Assign two reviewers", desc: "Each case has exactly two reviewers, assigned by the Area Lead before the Concept Review Meeting.", actions: [{ label: "Assign Ana Rojas and Tomás Pérez", to: "op_share", set: { reviewers: ["Ana Rojas", "Tomás Pérez"] }, log: "Assigned reviewers: Ana Rojas and Tomás Pérez", notify: "Ana Rojas and Tomás Pérez notified as reviewers" }] },
+  op_share: { stage: 1, owners: ["AL"], title: "Share the One-Pager and schedule the CRM", desc: "The One-Pager must reach CRM participants at least 24 hours before the Concept Review Meeting.", actions: [{ label: "Share One-Pager · CRM on Thu 26 Nov, 10:00", to: "crm", log: "Shared the One-Pager with CRM participants (CRM on 26 Nov, 10:00)", notify: "CEO and reviewers received the One-Pager" }] },
+  crm: { stage: 2, owners: ["AL"], title: "Hold the CRM and record the decision", desc: "Attendees: the Area Lead, the CEO and the two reviewers; the KMD and other Area Leads when relevant. The traffic light is a human decision: record it with the minutes and the case opens the matching path.", actions: [
+    { label: "Green light", tone: "green", to: "memo_draft", set: { crm: "Green" }, log: "Recorded CRM decision: green light. Minutes and notes shared with participants", notify: "CRM minutes shared · case moved to Memo" },
+    { label: "Yellow light", tone: "yellow", to: "op_revise", set: { crm: "Yellow" }, log: "Recorded CRM decision: yellow light. Minutes and notes shared with participants", notify: "CRM minutes shared · One-Pager revision opened" },
+    { label: "Red light", tone: "red", to: "red_close", set: { crm: "Red" }, log: "Recorded CRM decision: red light. Minutes and notes shared with participants", notify: "CRM minutes shared · case ready to close" }] },
+  op_revise: { stage: 2, owners: ["AL"], title: "Revise the One-Pager", desc: "Address the CRM notes, then send the revised One-Pager to the reviewers and the CEO.", actions: [{ label: "Send revised One-Pager for validation", to: "op_validate", log: "Revised the One-Pager after the CRM", notify: "Reviewers and CEO asked to validate" }] },
+  op_validate: { stage: 2, owners: ["REV", "CEO"], title: "Validate the revised One-Pager", desc: "The reviewers and the CEO confirm whether the case can advance to the Memo stage.", actions: [{ label: "Validate · can advance", tone: "green", to: "memo_draft", set: { crm: "Yellow · validated" }, log: "Validated the revised One-Pager", notify: "{al} notified: case moved to Memo" }, { label: "Needs more revision", to: "op_revise", log: "Asked for further revision of the One-Pager", notify: "{al} notified: more revision needed" }] },
+  red_close: { stage: 2, owners: ["AL"], title: "Close the case and communicate the decision", desc: "A case closed red is final and cannot be reopened.", actions: [{ label: "Close case and notify the organization", tone: "red", to: "closed_red", close: true, log: "Closed the case (red light) and communicated the decision to the organization", notify: "Decision sent to {contact} · case closed" }] },
+  closed_red: { stage: 2, owners: [], terminal: true, title: "Closed · red light", desc: "The process ended at the Concept Review Meeting. This decision is final and the case cannot be reopened.", actions: [] },
+  memo_draft: { stage: 3, owners: ["AL"], title: "Complete the full investment memo", desc: "The Area Lead and Area Team write the memo in English, following up on the CRM notes. Its first page is the One-Pager. The KMD supports with evidence where relevant.", actions: [{ label: "Share memo with the two reviewers", to: "memo_rev", set: { score: "8 / 10" }, log: "Shared the memo with the reviewers (score 8 / 10)", notify: "Reviewers notified: memo ready for comments" }] },
+  memo_rev: { stage: 3, owners: ["REV"], title: "Reviewers comment on the memo", desc: "First review round: the two reviewers send their feedback to the Area Lead.", actions: [{ label: "Send feedback to the Area Lead", to: "memo_rev_address", log: "Sent memo feedback (reviewers’ round)", notify: "{al} notified: reviewers’ feedback received" }] },
+  memo_rev_address: { stage: 3, owners: ["AL"], title: "Address the reviewers’ feedback", desc: "Incorporate the reviewers’ comments, then share the memo with the CEO.", actions: [{ label: "Feedback addressed · share with CEO", to: "memo_ceo", log: "Addressed the reviewers’ feedback and shared the memo with the CEO", notify: "CEO notified: memo ready for review" }] },
+  memo_ceo: { stage: 3, owners: ["CEO"], title: "CEO reviews the memo", desc: "Second review round, always after the reviewers. The CEO sends feedback to the Area Lead.", actions: [{ label: "Send feedback to the Area Lead", to: "memo_ceo_address", log: "Sent memo feedback (CEO round)", notify: "{al} notified: CEO feedback received" }] },
+  memo_ceo_address: { stage: 3, owners: ["AL"], title: "Address the CEO’s feedback", desc: "Incorporate the CEO’s comments and request approval.", actions: [{ label: "Feedback addressed · request approval", to: "memo_approve", log: "Addressed the CEO’s feedback and requested approval", notify: "CEO notified: approval requested" }] },
+  memo_approve: { stage: 3, owners: ["CEO"], title: "Approve the memo", desc: "The memo goes to the Principals only after CEO approval.", actions: [{ label: "Approve memo", tone: "green", to: "principals", log: "Approved the memo", notify: "{al} notified: memo approved" }, { label: "Request more changes", to: "memo_ceo_address", log: "Requested more changes to the memo", notify: "{al} notified: more changes requested" }] },
+  principals: { stage: 3, owners: ["AL"], principals: true, title: "Share with the Principals in the weekly email", desc: "Download the One-Pager and the Memo as Google Docs and add them to the weekly email to the Principals. The email is written outside the system; record the outcome here.", actions: [] },
+  legal_request: { stage: 4, owners: ["AL", "AD"], title: "Request legal documents", desc: "Ask the organization to upload its legal documents through the designated channel in its space.", actions: [{ label: "Request legal documents", to: "legal_upload", log: "Requested legal documents from the organization", notify: "Legal document request sent to {contact}" }] },
+  legal_upload: { stage: 4, owners: ["ORG"], title: "Organization submits legal documents", desc: "The organization uploads its documents in its space and fills in the Trust’s forms through the Trust’s own links.", actions: [{ label: "Submit legal documents", to: "trust", log: "Submitted legal documents", notify: "{al} and Pablo Herrera (AD) notified: legal documents received" }] },
+  trust: { stage: 4, owners: ["AL", "AD"], title: "Record the Trust’s approval", desc: "The Trust approves through its own forms and system. Record the approval here so the case can move on.", actions: [{ label: "Record Trust approval", to: "award", log: "Recorded the Trust’s approval", notify: "Trust approval recorded in the case" }] },
+  award: { stage: 4, owners: ["AL"], title: "Award the grant", desc: "vélezreyes+ awards the grant; the Area Lead coordinates and records it.", actions: [{ label: "Record grant award", to: "letter", log: "Recorded the grant award", notify: "{contact} notified: grant awarded" }] },
+  letter: { stage: 4, owners: ["AL"], title: "Record the signed grant receipt letter", desc: "The organization and the Trust sign the grant receipt letter, via the Trust.", actions: [{ label: "Record letter signed (organization + Trust)", to: "pa_prepare", log: "Recorded the signed grant receipt letter", notify: "Grant receipt letter recorded" }] },
+  pa_prepare: { stage: 4, owners: ["AL", "AD"], title: "Prepare the Partnership Agreement 5.0", desc: "The Area Lead, the Administrative Director and the organization prepare the agreement. The template is not in the system yet (Q10).", actions: [{ label: "Agreement ready for signature", to: "pa_sign", log: "Prepared the Partnership Agreement 5.0", notify: "{contact} notified: agreement ready for signature" }] },
+  pa_sign: { stage: 4, owners: ["AL"], title: "Record the signed agreement and the agreed KPIs", desc: "The agreed KPIs are recorded when the agreement is signed. Progress reports are built from them.", actions: [{ label: "Record signature and KPIs", to: "kickoff", set: { kpis: true }, log: "Recorded the signed Partnership Agreement and the agreed KPIs", notify: "Case moved to Implementation" }] },
+  kickoff: { stage: 5, owners: ["AL"], title: "Hold the kickoff meeting", desc: "Identify implementation points of contact and review the amount, expected results and communication mechanisms together. Set the reporting frequency.", actions: [{ label: "Kickoff held · reports every 6 months", to: "report_due", set: { freq: "Every 6 months" }, log: "Held the kickoff meeting. Reporting frequency: every 6 months", notify: "First progress report requested from {contact}" }, { label: "Kickoff held · reports every 12 months", to: "report_due", set: { freq: "Every 12 months" }, log: "Held the kickoff meeting. Reporting frequency: every 12 months", notify: "Progress report requested from {contact}" }] },
+  report_due: { stage: 5, owners: ["ORG"], title: "Organization submits the progress report", desc: "The organization reports against each agreed KPI. The report due at month 12 is the final report; it does not close the case.", actions: [{ label: "Submit progress report", to: "monitoring", addReport: true, log: "Submitted a progress report", notify: "{al} notified: progress report received" }] },
+  monitoring: { stage: 5, owners: ["AL"], title: "Monitor the grant", desc: "The next report is requested automatically on its due date. Only the Area Lead can close the case.", actions: [{ label: "Simulate the next report’s due date", to: "report_due", log: "Next progress report requested (due date reached)", notify: "Progress report requested from {contact}" }] },
+  closed_done: { stage: 0, owners: [], terminal: true, title: "Closed by the Area Lead", desc: "The Area Lead closed this case directly. Closed cases cannot be reopened.", actions: [] }
+};
+
+var BASE_BTN = "appearance: none; border-radius: 10px; min-height: 44px; padding: 0 18px; font: 600 14px/1.2 " + HF + "; cursor: pointer;";
+function btnStyle(tone, i) {
+  if (tone === "green") return BASE_BTN + " border: 0; background: #27CF77; color: #0A0A0A;";
+  if (tone === "yellow") return BASE_BTN + " border: 0; background: #FFD54A; color: #0A0A0A;";
+  if (tone === "red") return BASE_BTN + " border: 0; background: #B42318; color: #FFFFFF;";
+  if (i === 0) return BASE_BTN + " border: 0; background: #A62BFF; color: #FFFFFF;";
+  return BASE_BTN + " border: 1px solid #CFCDC2; background: #FFFFFF; color: #1A1A1A;";
+}
+var PILL_ON = "appearance: none; border: 1px solid #F3FF00; background: #F3FF00; color: #0A0A0A; border-radius: 999px; min-height: 36px; padding: 0 14px; font: 600 13px/1 " + HF + "; cursor: pointer";
+var PILL_OFF = "appearance: none; border: 1px solid #4A4A4A; background: transparent; color: #F2F2F2; border-radius: 999px; min-height: 36px; padding: 0 14px; font: 500 13px/1 " + HF + "; cursor: pointer";
+var NAV_BASE = "appearance: none; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; font: 600 14px/1.2 " + HF + "; cursor: pointer; text-align: left;";
+var NAV_ON = NAV_BASE + " background: #262626; color: #F3FF00;";
+var NAV_OFF = NAV_BASE + " background: transparent; color: #E6E6E6;";
+var NAV_WRAP = "flex: 1 1 230px; max-width: 100%; background: #0A0A0A; color: #E6E6E6; padding: 24px 16px; display: flex; flex-direction: column; gap: 24px; box-sizing: border-box";
+var CHIP_ON = "appearance: none; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #A62BFF; background: #F3E8FF; color: #5B0F99; font: 600 13px/1.2 " + BF + "; cursor: pointer";
+var CHIP_OFF = "appearance: none; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #CFCDC2; background: #FFFFFF; color: #2B2D2C; font: 500 13px/1.2 " + BF + "; cursor: pointer";
+var CARD_BASE = "appearance: none; text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 12px; cursor: pointer; min-height: 92px;";
+var SCARD_ON = CARD_BASE + " border: 2px solid #A62BFF; background: #F3E8FF;";
+var SCARD_OFF = CARD_BASE + " border: 1px solid #E2E0D5; background: #FFFFFF;";
+var TAB_ON = "appearance: none; background: none; border: 0; border-bottom: 3px solid #A62BFF; min-height: 44px; padding: 0 2px; font: 600 14px/1.2 " + HF + "; color: #1A1A1A; cursor: pointer; white-space: nowrap";
+var TAB_OFF = "appearance: none; background: none; border: 0; border-bottom: 3px solid transparent; min-height: 44px; padding: 0 2px; font: 500 14px/1.2 " + HF + "; color: #5F6360; cursor: pointer; white-space: nowrap";
+var STEP_BASE = "display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: 12px; flex: 1 1 150px; min-width: 0; box-sizing: border-box;";
+var STEP_DONE = STEP_BASE + " border: 1px solid #27CF77; background: #E3F8EC; color: #0F6B3C;";
+var STEP_CUR = STEP_BASE + " border: 2px solid #A62BFF; background: #F3E8FF; color: #5B0F99;";
+var STEP_NEXT = STEP_BASE + " border: 1px solid #E2E0D5; background: #FFFFFF; color: #5F6360;";
+var STEP_CLOSED = STEP_BASE + " border: 2px solid #B42318; background: #FEE4E2; color: #8A1C12;";
+var CARD_ACTIVE = "background: #FFFFFF; border: 2px solid #A62BFF; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 14px";
+var CARD_IDLE = "background: #FFFFFF; border: 1px solid #E2E0D5; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 14px";
+var CH = "display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; font: 600 12px/1 " + HF + ";";
+var CH_TODO = CH + " background: #F3E8FF; color: #5B0F99;";
+var CH_DONE = CH + " background: #E3F8EC; color: #0F6B3C;";
+var CH_WAIT = CH + " background: #EFEFE4; color: #3F4240;";
+var CH_INFO = CH + " background: #E6EEFB; color: #1150B5;";
+
+var SEED = [
+  { id: "c1", org: "Numera Learning", project: "Numera Tutor scale-up in Peru", sector: "Education & EdTech", type: "Grant", contact: "Camila Torres", email: "[contact email]", al: "AL1", amount: 180000, countries: "Colombia, Peru", step: "cn_request", days: 3, reviewers: [], crm: "", score: "", freq: "", principals: "", reports: 0, hasDocs: true, created: "14 Nov 2026",
+    history: [{ date: "14 Nov 2026", who: "Laura Méndez (Area Lead)", text: "Created the case after reviewing materials and initial conversations" }] },
+  { id: "c2", org: "Servir Datos", project: "Data academy for public servants", sector: "Public Leadership & Innovation", type: "Impact investment", contact: "Mateo Vargas", email: "[contact email]", al: "AL2", amount: 400000, countries: "Mexico, Chile", step: "principals", days: 9, reviewers: ["Ana Rojas", "Sofía Gil"], crm: "Green", score: "7 / 10", freq: "", principals: "", reports: 0, hasDocs: false, created: "2 Oct 2026",
+    history: [{ date: "12 Nov 2026", who: "Carolina Ríos (CEO)", text: "Approved the memo" }, { date: "10 Nov 2026", who: "Diego Salas (Area Lead)", text: "Addressed the CEO’s feedback and requested approval" }, { date: "28 Oct 2026", who: "Diego Salas (Area Lead)", text: "Recorded CRM decision: green light" }, { date: "2 Oct 2026", who: "Diego Salas (Area Lead)", text: "Created the case" }] },
+  { id: "c3", org: "Lee Conmigo", project: "Early literacy app pilot", sector: "Education & EdTech", type: "Grant", contact: "Valeria Núñez", email: "[contact email]", al: "AL1", amount: 120000, countries: "Guatemala", step: "closed_red", closedFrom: "red_close", days: 0, reviewers: ["Tomás Pérez", "Sofía Gil"], crm: "Red", score: "", freq: "", principals: "", reports: 0, hasDocs: false, created: "22 Sep 2026",
+    history: [{ date: "30 Oct 2026", who: "Laura Méndez (Area Lead)", text: "Closed the case (red light) and communicated the decision to the organization" }, { date: "29 Oct 2026", who: "Laura Méndez (Area Lead)", text: "Recorded CRM decision: red light" }, { date: "22 Sep 2026", who: "Laura Méndez (Area Lead)", text: "Created the case" }] },
+  { id: "c4", org: "Compras Claras Lab", project: "Procurement analytics for municipalities", sector: "Public Leadership & Innovation", type: "Grant", contact: "Joaquín Ibarra", email: "[contact email]", al: "AL2", amount: 300000, countries: "Colombia", step: "report_due", days: 183, reviewers: ["Ana Rojas", "Tomás Pérez"], crm: "Green", score: "8 / 10", freq: "Every 6 months", principals: "Approved", reports: 0, kpis: true, hasDocs: false, created: "3 Feb 2026",
+    history: [{ date: "17 Nov 2026", who: "System", text: "Progress report requested (6-month report due)" }, { date: "18 May 2026", who: "Diego Salas (Area Lead)", text: "Held the kickoff meeting. Reporting frequency: every 6 months" }, { date: "7 May 2026", who: "Diego Salas (Area Lead)", text: "Recorded the signed Partnership Agreement and the agreed KPIs" }, { date: "3 Feb 2026", who: "Diego Salas (Area Lead)", text: "Created the case" }] },
+  { id: "c5", org: "Profe en Casa", project: "Teacher coaching via WhatsApp", sector: "Education & EdTech", type: "Grant", contact: "Daniela Soto", email: "[contact email]", al: "AL1", amount: 90000, countries: "Peru", step: "cn_fill", days: 17, reviewers: [], crm: "", score: "", freq: "", principals: "", reports: 0, hasDocs: false, created: "31 Oct 2026",
+    history: [{ date: "7 Nov 2026", who: "System", text: "Reminder sent to Daniela Soto" }, { date: "31 Oct 2026", who: "Laura Méndez (Area Lead)", text: "Requested the Concept Note from the organization" }, { date: "31 Oct 2026", who: "Laura Méndez (Area Lead)", text: "Created the case" }] },
+  { id: "c6", org: "Ciudad Cívica", project: "Municipal innovation fellowship", sector: "Public Leadership & Innovation", type: "Grant", contact: "Andrea Molina", email: "[contact email]", al: "AL2", amount: 250000, countries: "Colombia, Ecuador", step: "op_validate", days: 12, reviewers: ["Ana Rojas", "Tomás Pérez"], crm: "Yellow", score: "", freq: "", principals: "", reports: 0, hasDocs: false, created: "6 Oct 2026",
+    history: [{ date: "11 Nov 2026", who: "Diego Salas (Area Lead)", text: "Revised the One-Pager after the CRM" }, { date: "5 Nov 2026", who: "Diego Salas (Area Lead)", text: "Recorded CRM decision: yellow light" }, { date: "6 Oct 2026", who: "Diego Salas (Area Lead)", text: "Created the case" }] },
+  { id: "c7", org: "Matemática Viva", project: "Teacher math coaching in Ecuador", sector: "Education & EdTech", type: "Grant", contact: "Rodrigo León", email: "[contact email]", al: "AL1", amount: 210000, countries: "Ecuador", step: "memo_rev", days: 16, reviewers: ["Ana Rojas", "Tomás Pérez"], crm: "Green", score: "7 / 10", freq: "", principals: "", reports: 0, hasDocs: false, created: "15 Sep 2026",
+    history: [{ date: "1 Nov 2026", who: "Laura Méndez (Area Lead)", text: "Shared the memo with the reviewers (score 7 / 10)" }, { date: "1 Nov 2026", who: "Laura Méndez (Area Lead)", text: "Recorded CRM decision: green light" }, { date: "15 Sep 2026", who: "Laura Méndez (Area Lead)", text: "Created the case" }] }
+];
+
+var CONCEPT = [
+  { heading: "1 · Organization and opportunity", rows: [
+    { k: "Organization name", v: "Numera Learning" },
+    { k: "Organization type", v: "Non profit" },
+    { k: "Countries of operation in Latin America", v: "Colombia, Peru" },
+    { k: "Primary contact (name, role, email)", v: "Camila Torres, Executive Director, [contact email]" },
+    { k: "Existing deck, website or proposal", v: "[link to deck and budget]" }] },
+  { heading: "The problem and unmet need", intro: "Up to 200 words.", text: "Most students in public lower-secondary schools in Peru’s southern highlands reach grade 9 without grade-level math skills. Rural schools in Cusco and Puno struggle to recruit and keep math teachers, and many classrooms mix students who are two or three grades apart in what they know. Families cannot pay for private tutoring, so the students who fall behind earliest have no way to catch up.\n\nThis gap closes doors later on: weak math limits access to technical education, university and better-paid jobs. Across the 120 target schools there are about 9,000 students in grades 6 to 9 with no structured remediation today." },
+  { heading: "2 · ver+ 5-year plan alignment and contribution", intro: "Up to 150 words.", text: "Numera Tutor contributes to the Education & EdTech needle on foundational learning by 2031: more students in public schools reaching grade-level math. Because it is delivered with the regional education directorates, it also builds the public-sector adoption that ver+ looks for in solutions that work." },
+  { heading: "Solution and differentiation", intro: "Up to 150 words.", text: "Numera Tutor pairs an adaptive practice app that works offline with 30-minute small-group sessions led by trained local tutors, three times a week, during school hours. The app diagnoses each student’s level and assigns practice; tutors use a weekly dashboard to group students and target gaps. It costs a fraction of private tutoring and works in schools with low connectivity, because content syncs once a week." },
+  { heading: "Evidence and plausibility", intro: "Up to 150 words. Distinguish evidence on your initiative from evidence on similar solutions.", text: "Our initiative: in Colombia (2024–2025), a quasi-experimental evaluation with [university partner] across 40 schools found that students in Numera Tutor gained 0.18 standard deviations in math over one school year, compared with matched schools.\n\nSimilar solutions: evidence on structured small-group tutoring in other countries points the same way, but it does not replace a test of our model in Peru." },
+  { heading: "Create or scale", intro: "Up to 200 words.", text: "Scale. We are taking a model proven in Colombia to Peru. Cost per student fell from US$64 in the 2024 pilot to US$38 in 2025 as tutor training moved online; we project US$24 in Peru by 2028.\n\nThe route to adoption is the Cusco and Puno regional education directorates, which would fund tutors from their remediation budgets from 2029. They would sustain the work after ver+ funding ends." },
+  { heading: "3 · Expected outreach and impact", intro: "Numbers reached after the end of the funding requested. Outreach and impact are reported separately.", rows: [
+    { k: "Outreach by country", v: "Peru: 9,000 students in grades 6–9 across 120 public schools (Cusco and Puno)" },
+    { k: "Expected impact and size of change", v: "Average math gain of 0.15 standard deviations over one school year for students completing at least 20 sessions" }],
+    text: "Outreach counts students who complete at least 20 sessions. Impact will be measured by an independent evaluation against matched comparison schools; the 0.15 target is below the Colombian result to allow for a new context." },
+  { heading: "4 · Proposal budget and additionality", rows: [
+    { k: "Requested amount and duration", v: "US$180,000 · 18 months (Jan 2027 – Jun 2028)" },
+    { k: "Total initiative budget already committed (by source)", v: "US$240,000 for the same period: [co-funder foundation] US$160,000; regional directorates in kind US$80,000" },
+    { k: "Total organization budget for the relevant year", v: "US$820,000 · 2027" }] },
+  { heading: "Use of proceeds", intro: "Up to 100 words.", text: "Project funding for Numera Tutor Peru: 55% school rollout and tutor training, 25% platform localization and offline content, 20% independent evaluation." },
+  { heading: "What ver+ would make possible", intro: "Up to 100 words.", text: "Without ver+ we would launch in 40 schools in Cusco only, without an evaluation. ver+ funding takes the program to 120 schools in two regions and pays for the evaluation the directorates need before adopting it. We would value support with government relations in Peru. A board role is not needed." },
+  { heading: "Team", intro: "Up to 150 words.", text: "Camila Torres (Executive Director) is accountable; she scaled Numera in Colombia from 12 to 160 schools. Our Peru lead, [Peru program lead], ran remediation programs for the Cusco directorate for six years. Implementation partners: the Cusco and Puno regional education directorates, and [university partner] for the evaluation." },
+  { heading: "Delivery risk", intro: "Up to 150 words.", text: "Tutor turnover in rural areas: we recruit tutors from the communities served and pay a retention bonus.\nChanges in regional authorities: we sign agreements with each directorate and brief incoming officials early." }
+];
+
+var MEMO_EXTRA = [
+  { heading: "Section 1 · Reasoning for the proposal", text: "Strategic fit\nNumera Tutor is a scale bet on foundational math learning, delivered with regional education directorates: the public-sector route to adoption in the Education & EdTech thesis.\n\nWhy this problem?\nLower-secondary students in Peru’s southern highlands fall behind in math early and have no structured way to catch up; rural schools struggle to staff math teachers.\n\nWhy this organization?\nIf Numera succeeds in 3–5 years, the likely reasons are a model already proven in Colombia (12 to 160 schools), a cost per student that keeps falling, a Peru lead with six years in the Cusco directorate, and evidence from a quasi-experimental evaluation." },
+  { heading: "Section 2 · Proposal and expected outcomes", rows: [
+    { k: "Proposal", v: "US$180,000 grant, project funding for Numera Tutor Peru, 18 months (01/2027 – 06/2028)" },
+    { k: "Use of proceeds", v: "55% school rollout and tutor training · 25% platform localization and offline content · 20% independent evaluation" },
+    { k: "Expected results / KPIs", v: "120 schools · 9,000 students completing at least 20 sessions · 0.15 SD average math gain" },
+    { k: "Financing model", v: "Philanthropic grants today; regional directorates to fund tutors from 2029" },
+    { k: "Total budget", v: "US$820,000 (organization, 2027) · US$420,000 (Peru program, 18 months)" },
+    { k: "Requested from VélezReyes+", v: "US$180,000 (43% of the Peru program; 22% of the 2027 budget)" },
+    { k: "Co-investors", v: "[Co-funder foundation] US$160,000 committed; regional directorates in kind (US$80,000)" },
+    { k: "Urgency", v: "Funds needed by January 2027 to train tutors before the school year starts in March" }] },
+  { heading: "Section 3 · Investment criteria", rows: [
+    { k: "Strategic Fit (gate)", v: "Yes. A scale bet on foundational math that reaches public schools through the regional education directorates." }],
+    scores: [
+      { name: "Solution strength", why: "Clear theory of change and a quasi-experimental evaluation in Colombia.", score: "2" },
+      { name: "Team strength", why: "The leader scaled the model in Colombia; the Peru lead has directorate experience.", score: "2" },
+      { name: "Additionality", why: "The Peru launch would happen at 40 schools without ver+; ver+ triples the scale and funds the evaluation.", score: "1" },
+      { name: "Impact potential", why: "Learning gain at a projected US$24 per student.", score: "2" },
+      { name: "Scale potential", why: "Credible public route, but directorate funding from 2029 is not committed yet.", score: "1" }],
+    total: "8 / 10" },
+  { heading: "Section 4 · Risks, challenges and reservations", intro: "If the organization fails to achieve its objectives in 3–5 years, what would be the biggest reasons?", risks: [
+    { risk: "Tutor turnover in rural schools", l: "Middle", i: "High", how: "Recruit tutors locally, pay a retention bonus and track attrition monthly." },
+    { risk: "Change of regional education authorities", l: "Middle", i: "Middle", how: "Agreements with each directorate, early briefings for new officials, ver+ support on government relations." },
+    { risk: "Smaller learning effect in Peru", l: "Low", i: "High", how: "Independent evaluation with a 2027 baseline; adjust tutoring dosage after the first semester." }] },
+  { heading: "Section 5 · Engagement with the organization", text: "ver+ will support government relations with the Cusco and Puno directorates, connect Numera with the KMD on evaluation design and hold quarterly check-ins with the Area Lead. No board position." }
+];
+
+var REPORT = [
+  { heading: "Report details", intro: "Report progress against the KPIs agreed for this grant, and what you have learned while pursuing them.", rows: [
+    { k: "Organization", v: "Numera Learning" },
+    { k: "Grant or investment name", v: "Numera Tutor scale-up in Peru" },
+    { k: "Reporting period", v: "January – June 2027" },
+    { k: "Type of report", v: "Interim" },
+    { k: "Submitted by (name and role)", v: "Camila Torres, Executive Director" }] },
+  { heading: "KPI 1 · Public schools running Numera Tutor", rows: [
+    { k: "Original target and deadline", v: "120 schools · June 2028" },
+    { k: "Progress this reporting period", v: "48 schools (outreach)" },
+    { k: "Cumulative progress", v: "48 schools" },
+    { k: "Progress as % of original target", v: "48 / 120 = 40%" },
+    { k: "Status", v: "On track" },
+    { k: "Narrative explanation and learning", v: "Rollout started in Cusco as planned; Puno schools join in the second semester after the directorate agreement was signed in May. Onboarding a school takes two weeks longer than expected because of teacher schedules, so we now start onboarding a month before term." },
+    { k: "Evidence and supporting information", v: "[Link to school roster and onboarding records]" }] },
+  { heading: "KPI 2 · Students completing at least 20 sessions", rows: [
+    { k: "Original target and deadline", v: "9,000 students · June 2028" },
+    { k: "Progress this reporting period", v: "2,600 students (outreach)" },
+    { k: "Cumulative progress", v: "2,600 students" },
+    { k: "Progress as % of original target", v: "2,600 / 9,000 = 29%" },
+    { k: "Status", v: "Below expectations (agreed trajectory: 3,400 by June 2027)" },
+    { k: "Narrative explanation and learning", v: "Completion was lower in schools with multigrade classrooms, where one tutor covers several grades. We are adding a second tutor in the 14 largest schools from August." },
+    { k: "Evidence and supporting information", v: "[Link to platform attendance export]" }] },
+  { heading: "KPI 3 · Average math learning gain", rows: [
+    { k: "Original target and deadline", v: "0.15 standard deviations · June 2028" },
+    { k: "Progress this reporting period", v: "Baseline test applied to 3,900 students in March (impact not yet measurable)" },
+    { k: "Progress as % of original target", v: "Not applicable until the endline in December 2027" },
+    { k: "Status", v: "On track" },
+    { k: "Narrative explanation and learning", v: "The endline will measure the change against matched comparison schools selected with [university partner]." },
+    { k: "Evidence and supporting information", v: "[Link to baseline report]" }] },
+  { heading: "Organizational learning and transformation", intro: "Up to 500 words.", text: "The Peru rollout led us to create a regional operations team and a shared tutor-training academy for both countries, which lowered training costs per tutor. We now hold monthly reviews with each directorate, and the Cusco directorate asked to include Numera in its 2028 remediation plan. The main remaining risk is directorate funding from 2029." }
+];
+
+var KPI_ROWS = [
+  { k: "KPI 1", v: "Public schools running Numera Tutor · 120 by June 2028" },
+  { k: "KPI 2", v: "Students completing at least 20 sessions · 9,000 by June 2028" },
+  { k: "KPI 3", v: "Average math learning gain · 0.15 SD by June 2028" }
+];
+
+function normalize(sections) {
+  return (sections || []).map(function (s) {
+    return {
+      heading: s.heading || "",
+      isPageMark: !!s.pageMark, isNormal: !s.pageMark,
+      intro: s.intro || "", hasIntro: !!s.intro,
+      rows: s.rows || [], hasRows: !!(s.rows && s.rows.length),
+      text: s.text || "", hasText: !!s.text,
+      bullets: (s.bullets || []).map(function (t) { return { t: t }; }), hasBullets: !!(s.bullets && s.bullets.length),
+      scores: s.scores || [], hasScores: !!s.scores, total: s.total || "",
+      risks: s.risks || [], hasRisks: !!s.risks
+    };
+  });
+}
+
+function noop() {}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      role: "AL1", view: "tasks", caseId: "c1", tab: "overview", sector: "All", stage: 0,
+      orgView: "home", toast: "", toastTitle: "", confirmClose: false,
+      nc: { org: "", project: "", sector: "Education & EdTech", type: "Grant", contact: "", email: "" },
+      ncError: "",
+      cases: SEED.map(function (c) { return Object.assign({}, c); })
+    };
+  }
+
+  componentWillUnmount() { clearTimeout(this._t); }
+
+  stageOf(c) { return S[c.step === "closed_done" ? c.closedFrom : c.step].stage; }
+  eff(c) { return ORDER.indexOf(c.step === "closed_done" ? c.closedFrom : c.step); }
+  reached(c, id) { return this.eff(c) >= ORDER.indexOf(id); }
+  isClosed(c) { return c.step === "closed_red" || c.step === "closed_done"; }
+  alName(c) { return PEOPLE[c.al].name; }
+  fmt(n) { return n ? "US$" + n.toLocaleString("en-US") : "—"; }
+  amountShown(c) { return this.reached(c, "op_prepare") && c.amount ? this.fmt(c.amount) : "—"; }
+  overdue(c) {
+    if (this.isClosed(c)) return false;
+    var st = STAGES[this.stageOf(c) - 1];
+    return st.target > 0 && c.days > st.target;
+  }
+  daysText(c) {
+    if (this.isClosed(c)) return "Closed";
+    var st = STAGES[this.stageOf(c) - 1];
+    if (!st.target) return "Day " + c.days + " · no target";
+    return "Day " + c.days + " of " + st.target;
+  }
+  ownerLabel(c) {
+    var self = this;
+    return S[c.step].owners.map(function (o) {
+      if (o === "AL") return self.alName(c) + " · Area Lead";
+      if (o === "ORG") return c.contact + " · Organization";
+      if (o === "REV") return (c.reviewers.length ? c.reviewers.join(" and ") : "Reviewers") + " · Reviewers";
+      if (o === "CEO") return "Carolina Ríos · CEO";
+      if (o === "AD") return "Pablo Herrera · Administrative Director";
+      return o;
+    }).join(" + ");
+  }
+  canAct(role, c) {
+    var step = S[c.step];
+    if (!step || step.terminal) return false;
+    return step.owners.some(function (o) {
+      if (o === "AL") return role === c.al;
+      if (o === "ORG") return role === "ORG" && c.id === "c1";
+      if (o === "REV") return role === "REV" && c.reviewers.indexOf("Ana Rojas") >= 0;
+      return role === o;
+    });
+  }
+  rule(c) {
+    if (c.type === "Impact investment") return { fyi: false, text: "Approval required · impact investment", why: "Every impact investment needs the Principals’ approval, whatever the amount. Record the Principals’ decision after the weekly email." };
+    if (!c.amount) return { fyi: true, text: "Path set once the amount is known", why: "Grants below US$250,000 go to the Principals for information; US$250,000 or more needs their approval." };
+    if (c.amount >= 250000) return { fyi: false, text: "Approval required · grant of US$250,000 or more", why: "The Principals must approve. Record their decision after the weekly email." };
+    return { fyi: true, text: "For information · grant below US$250,000", why: "The CEO’s approval is final. The Principals receive the One-Pager and the Memo for information." };
+  }
+  actionsFor(c) {
+    var step = S[c.step];
+    if (step.principals) {
+      if (this.rule(c).fyi) return [{ label: "Record: shared with the Principals (FYI)", to: "legal_request", set: { principals: "Informed (FYI)" }, log: "Shared the One-Pager and Memo with the Principals in the weekly email (for information)", notify: "Case moved to legal due diligence" }];
+      return [{ label: "Record: Principals approved", tone: "green", to: "legal_request", set: { principals: "Approved" }, log: "Recorded the Principals’ approval (weekly email)", notify: "Case moved to legal due diligence" }];
+    }
+    return step.actions;
+  }
+  fill(t, c) { return (t || "").replace("{contact}", c.contact).replace("{al}", this.alName(c)); }
+  who() {
+    var p = PEOPLE[this.state.role];
+    return p.name + " (" + (this.state.role === "ORG" ? "Numera Learning" : p.short) + ")";
+  }
+  flash(msg, title) {
+    var self = this;
+    clearTimeout(this._t);
+    this.setState({ toast: msg, toastTitle: title || "Recorded · next person notified" });
+    this._t = setTimeout(function () { self.setState({ toast: "" }); }, 4200);
+  }
+  act(id, a) {
+    var self = this, who = this.who(), note = "";
+    var cases = this.state.cases.map(function (c) {
+      if (c.id !== id) return c;
+      var from = self.stageOf(c);
+      var n = Object.assign({}, c, a.set || {});
+      if (a.close) n.closedFrom = c.step;
+      n.step = a.to;
+      if (a.addReport) n.reports = (c.reports || 0) + 1;
+      if (self.stageOf(n) !== from) n.days = 0;
+      n.history = [{ date: TODAY, who: who, text: a.log }].concat(c.history);
+      note = self.fill(a.notify, c);
+      return n;
+    });
+    this.setState({ cases: cases, confirmClose: false });
+    this.flash(note);
+  }
+  switchRole(r) {
+    var v = this.state.view;
+    var isAL = r === "AL1" || r === "AL2";
+    if (r === "ORG") { this.setState({ role: r, view: "org", orgView: "home", confirmClose: false }); return; }
+    if (v === "org" || (v === "new" && !isAL)) v = "tasks";
+    this.setState({ role: r, view: v, confirmClose: false });
+  }
+  openCase(id) { this.setState({ view: "case", caseId: id, tab: "overview", confirmClose: false }); }
+  setNc(k) {
+    var self = this;
+    return function (e) { var nc = Object.assign({}, self.state.nc); nc[k] = e.target.value; self.setState({ nc: nc, ncError: "" }); };
+  }
+  createCase() {
+    var nc = this.state.nc;
+    if (!nc.org.trim() || !nc.project.trim() || !nc.contact.trim() || !nc.email.trim()) { this.setState({ ncError: "Fill in all six fields to create the case." }); return; }
+    var id = "n" + Date.now();
+    var role = this.state.role;
+    var c = { id: id, org: nc.org.trim(), project: nc.project.trim(), sector: nc.sector, type: nc.type, contact: nc.contact.trim(), email: nc.email.trim(), al: role, amount: 0, countries: "", step: "cn_request", days: 0, reviewers: [], crm: "", score: "", freq: "", principals: "", reports: 0, hasDocs: false, created: TODAY,
+      history: [{ date: TODAY, who: PEOPLE[role].name + " (Area Lead)", text: "Created the case with its six intake fields" }] };
+    this.setState({ cases: [c].concat(this.state.cases), view: "case", caseId: id, tab: "overview", ncError: "", nc: { org: "", project: "", sector: "Education & EdTech", type: "Grant", contact: "", email: "" } });
+    this.flash("Case created in 01 Screening, ready to request the Concept Note", "Case created");
+  }
+
+  onePager(c) {
+    return [
+      { heading: "Proposal summary", rows: [
+        { k: "Recipient of funds", v: "Numera Learning" },
+        { k: "Type of organization", v: "Nonprofit" },
+        { k: "Strategic fit", v: "Main bet" },
+        { k: "Area", v: "Education & EdTech" },
+        { k: "Countries", v: "Colombia, Peru" },
+        { k: "Type of gate", v: "Scale" }] },
+      { heading: "Opportunity at a glance", text: "Numera Learning runs structured math tutoring for students in grades 6–9 in public schools, combining an offline adaptive app with local tutors, and serves 15,000 students in Colombia. This investment takes the model to 120 schools in Cusco and Puno, Peru, over 18 months, and funds the evaluation the regional directorates need to adopt it." },
+      { heading: "Proposal", text: "US$180,000 grant over 18 months for the Peru rollout: 22% of Numera’s 2027 budget." },
+      { heading: "Expected results", bullets: ["120 public schools in Cusco and Puno running Numera Tutor by June 2028 (outreach).", "9,000 students complete at least 20 tutoring sessions (outreach).", "Average math gain of 0.15 SD for participating students, measured by an independent evaluation (impact on the foundational learning needle)."] },
+      { heading: "Why should we invest", text: "Problem: most grade 6–9 students in public schools in Cusco and Puno lack grade-level math and have no structured remediation.\nSolution & differentiation: offline adaptive practice plus small-group sessions with local tutors, inside school hours, at a fraction of the cost of private tutoring.\nEvidence & plausibility: a quasi-experimental evaluation in 40 Colombian schools found a 0.18 SD gain in one school year.\nStrategic fit & additionality: moves the foundational learning needle; ver+ triples the Peru rollout (40 to 120 schools) and funds the evaluation." },
+      { heading: "Budget and ask", rows: [
+        { k: "Type", v: "Grant" },
+        { k: "Amount", v: "US$180,000" },
+        { k: "Total budget", v: "US$820,000 (2027)" },
+        { k: "% on budget", v: "22%" },
+        { k: "Duration", v: "01/2027 to 06/2028" },
+        { k: "Use of proceeds", v: "55% rollout and tutor training · 25% platform localization · 20% evaluation" },
+        { k: "Board position", v: "No" }] },
+      { heading: "People and approval", rows: [
+        { k: "Memo author(s)", v: "Laura Méndez (Area Lead), Andrés Gómez (Area Team)" },
+        { k: "Memo reviewer(s)", v: c.reviewers.length ? c.reviewers.join(", ") : "To be assigned before the CRM" },
+        { k: "Point of contact", v: "Camila Torres, Executive Director, [contact email]" },
+        { k: "Approved by the Advisory Committee (Principals)", v: c.principals || "Pending" }] }
+    ];
+  }
+  legalSections(c) {
+    var self = this;
+    var up = this.reached(c, "trust");
+    var status = up ? "Uploaded" : (this.reached(c, "legal_upload") ? "Requested · waiting on the organization" : "Not requested yet");
+    var docs = ["Certificate of legal existence", "Audited financial statements (2025)", "Tax ID certificate", "List of board members", "Bank account certificate"];
+    return [
+      { heading: "Legal documents", intro: "Uploaded by the organization in its space, through the designated channel.", rows: docs.map(function (d) { return { k: d, v: status }; }) },
+      { heading: "Trust", intro: "The Trust works in its own system. The case only shows the organization the Trust’s links; the Area Lead records the outcome.", rows: [
+        { k: "Trust forms (links shown to the organization)", v: "[Trust form links — pending (Q10)]" },
+        { k: "Trust approval", v: self.reached(c, "award") ? "Approved · recorded by " + self.alName(c) : "Pending" },
+        { k: "Grant award", v: self.reached(c, "letter") ? "Awarded" : "Pending" },
+        { k: "Grant receipt letter (organization + Trust)", v: self.reached(c, "pa_prepare") ? "Signed" : "Pending" }] },
+      { heading: "Partnership Agreement 5.0", rows: [
+        { k: "Agreement", v: self.reached(c, "pa_sign") ? "Prepared" : "Template not in the system yet (Q10)" },
+        { k: "Signed by vélezreyes+ and the organization", v: self.reached(c, "kickoff") ? "Signed" : "Pending" }] }
+    ];
+  }
+  implSections(c) {
+    var reps = c.reports || 0;
+    var r1 = reps >= 1 ? "Submitted" : (c.step === "report_due" ? "Requested · waiting on the organization" : "Scheduled");
+    var out = [
+      { heading: "Kickoff meeting", rows: [
+        { k: "Points of contact", v: c.contact + " (organization) · " + this.alName(c) + " (vélezreyes+)" },
+        { k: "Reviewed together", v: "Amount, expected results and communication mechanisms" },
+        { k: "Reporting frequency", v: c.freq || "Set by the Area Lead at kickoff" },
+        { k: "Final report", v: "Due 12 months after the grant starts, whatever the grant’s length. It does not close the case." }] },
+      { heading: "Agreed KPIs (recorded at signing)", rows: c.hasDocs ? KPI_ROWS : [{ k: "KPIs", v: "[Agreed KPIs from the signed Partnership Agreement]" }] },
+      { heading: "Progress reports", rows: [
+        { k: "Report 1 (interim)", v: r1 },
+        { k: "Report at month 12 (final)", v: reps >= 2 ? "Submitted" : "Scheduled" }] }
+    ];
+    if (c.hasDocs && reps >= 1) out = out.concat([{ pageMark: true, heading: "Latest progress report · submitted by the organization" }]).concat(REPORT);
+    return out;
+  }
+  caseDoc(tab, c) {
+    var self = this;
+    var only = "In this prototype, full document content is filled in only for the Numera Learning walkthrough case.";
+    if (tab === "concept") {
+      if (!this.reached(c, "op_prepare")) return { kicker: "Concept Note", title: c.org, emptyText: c.step === "cn_fill" ? "Requested. Waiting on " + c.contact + " to complete the form in the organization’s space." : "Not requested yet. The Area Lead requests it from the Next action panel." };
+      return { kicker: "Concept Note · completed by the organization", title: c.org, meta: "Submitted by " + c.contact + " · stored in the case", sections: c.hasDocs ? CONCEPT : [], note: c.hasDocs ? "" : only };
+    }
+    if (tab === "onepager") {
+      if (!this.reached(c, "op_prepare")) return { kicker: "Investment One-Pager", title: c.org, emptyText: "The Area Lead and Area Team prepare the One-Pager once the Concept Note is in." };
+      return { kicker: "Investment One-Pager · Area Lead + Area Team", title: "Investment One-Pager · " + c.org, meta: "Date: 11/2026 · " + (this.reached(c, "crm") ? "Shared with CRM participants at least 24 h before the meeting" : "Draft"), sections: c.hasDocs ? this.onePager(c) : [], note: c.hasDocs ? "" : only, canDownload: true, download: function () { self.flash("The One-Pager would download as a Google Doc.", "Download"); } };
+    }
+    if (tab === "memo") {
+      if (!this.reached(c, "memo_draft")) return { kicker: "Investment memo", title: c.org, emptyText: "The memo opens after a green light at the CRM, or a validated yellow light." };
+      var memo = [{ pageMark: true, heading: "Page 1 · Investment One-Pager (carried into the memo, not rewritten)" }].concat(this.onePager(c)).concat([{ pageMark: true, heading: "Full investment memo" }]).concat(MEMO_EXTRA);
+      return { kicker: "Investment memo · written in English", title: "Investment Memo · " + c.org, meta: "Score " + (c.score || "pending") + " · Review order: reviewers first, then the CEO", sections: c.hasDocs ? memo : [], note: c.hasDocs ? "" : only, canDownload: true, download: function () { self.flash("The Memo would download as a Google Doc.", "Download"); } };
+    }
+    if (tab === "legal") {
+      if (!this.reached(c, "legal_request")) return { kicker: "Legal due diligence", title: c.org, emptyText: "Opens after the CEO approves the memo and the Principals are informed or approve." };
+      return { kicker: "Legal due diligence · Area Lead + Administrative Director", title: "Legal & Trust · " + c.org, meta: "Order: Trust approval → grant award → receipt letter → Partnership Agreement 5.0 → signing", sections: this.legalSections(c) };
+    }
+    if (tab === "impl") {
+      if (!this.reached(c, "kickoff")) return { kicker: "Implementation", title: c.org, emptyText: "Opens when the partnership agreement is signed and the agreed KPIs are recorded." };
+      return { kicker: "Implementation", title: "Implementation · " + c.org, meta: "Reporting: " + (c.freq || "set at kickoff"), sections: this.implSections(c) };
+    }
+    return null;
+  }
+  orgDoc(view, c) {
+    var self = this;
+    var submit = function () { self.act(c.id, S[c.step].actions[0]); };
+    if (view === "concept") {
+      var can = c.step === "cn_fill";
+      return { kicker: "Concept Note", title: "Concept Note · Numera Learning", meta: "Use existing information and best estimates. Link an existing deck, budget or study instead of recreating it.", sections: CONCEPT, isForm: true, canSubmit: can, submitLabel: "Submit Concept Note", submittedText: "Submitted · your answers are stored in your case with vélezreyes+", submit: submit, note: can ? "Draft saved automatically. All fields are completed." : "" };
+    }
+    if (view === "legal") {
+      var can2 = c.step === "legal_upload";
+      return { kicker: "Legal documents and Trust forms", title: "Legal documents · Numera Learning", meta: "Upload each document below, then fill in the Trust’s forms through its links.", sections: this.legalSections(c), isForm: true, canSubmit: can2, submitLabel: "Submit legal documents", submittedText: "Submitted · vélezreyes+ has your documents", submit: submit };
+    }
+    if (view === "report") {
+      var can3 = c.step === "report_due";
+      return { kicker: "Progress report", title: "Grant progress report · Numera Learning", meta: "Report against each KPI in your partnership agreement. Keep outreach and impact separate.", sections: REPORT, isForm: true, canSubmit: can3, submitLabel: "Submit progress report", submittedText: "Submitted · your Area Lead has been notified", submit: submit, note: can3 ? "Draft saved automatically." : "" };
+    }
+    return null;
+  }
+
+  renderVals() {
+    var self = this, st = this.state, role = st.role, me = PEOPLE[role];
+    var isOrg = role === "ORG", isAL = role === "AL1" || role === "AL2";
+    var cases = st.cases;
+    var find = function (id) { for (var i = 0; i < cases.length; i++) if (cases[i].id === id) return cases[i]; return cases[0]; };
+    var cur = find(st.caseId);
+    var org = find("c1");
+
+    var roles = ROLE_ORDER.map(function (r) {
+      return { label: PEOPLE[r].name.split(" ")[0] + " · " + PEOPLE[r].short, style: r === role ? PILL_ON : PILL_OFF, pick: function () { self.switchRole(r); } };
+    });
+
+    var mine = cases.filter(function (c) { return self.canAct(role, c); });
+    var tasks = mine.map(function (c) {
+      var sn = self.stageOf(c);
+      return { org: c.org, project: c.project, title: S[c.step].title, stage: "0" + sn + " · " + STAGES[sn - 1].label, days: self.daysText(c), overdue: self.overdue(c), open: function () { self.openCase(c.id); } };
+    });
+    var alertCases = [];
+    if (isAL) alertCases = cases.filter(function (c) { return c.al === role && self.overdue(c); });
+    if (role === "CEO") alertCases = cases.filter(function (c) { return self.overdue(c); });
+    var alerts = alertCases.map(function (c) {
+      var s = STAGES[self.stageOf(c) - 1];
+      return { org: c.org, text: s.label + " is on day " + c.days + " of a " + s.target + "-day target. Waiting on " + self.ownerLabel(c) + ".", open: function () { self.openCase(c.id); } };
+    });
+
+    var navDefs = [{ id: "tasks", label: "My tasks", badge: String(mine.length), hasBadge: mine.length > 0 }, { id: "pipeline", label: "All cases", badge: "", hasBadge: false }];
+    if (isAL) navDefs.push({ id: "new", label: "New case", badge: "", hasBadge: false });
+    var navItems = navDefs.map(function (n) {
+      var on = st.view === n.id || (n.id === "pipeline" && st.view === "case");
+      return { label: n.label, badge: n.badge, hasBadge: n.hasBadge, style: on ? NAV_ON : NAV_OFF, go: function () { self.setState({ view: n.id, confirmClose: false }); } };
+    });
+
+    var sectors = ["All", "Education & EdTech", "Public Leadership & Innovation"];
+    var sectorPills = sectors.map(function (s) { return { label: s === "All" ? "All sectors" : s, style: st.sector === s ? CHIP_ON : CHIP_OFF, pick: function () { self.setState({ sector: s }); } }; });
+    var inSector = cases.filter(function (c) { return st.sector === "All" || c.sector === st.sector; });
+    var inStage = function (c, n) {
+      if (n === 0) return !self.isClosed(c);
+      if (n === 6) return self.isClosed(c);
+      return !self.isClosed(c) && self.stageOf(c) === n;
+    };
+    var stageDefs = [{ n: 0, kicker: "All open", sub: "Open cases" }].concat(STAGES.map(function (s) { return { n: s.n, kicker: "0" + s.n + " " + s.label, sub: s.sub }; })).concat([{ n: 6, kicker: "Closed", sub: "Final, cannot reopen" }]);
+    var stageCards = stageDefs.map(function (d) {
+      return { kicker: d.kicker, sub: d.sub, count: String(inSector.filter(function (c) { return inStage(c, d.n); }).length), style: st.stage === d.n ? SCARD_ON : SCARD_OFF, pick: function () { self.setState({ stage: d.n }); } };
+    });
+    var rows = inSector.filter(function (c) { return inStage(c, st.stage); }).map(function (c) {
+      var sn = self.stageOf(c), closed = self.isClosed(c);
+      return {
+        org: c.org, project: c.project, sector: c.sector, type: c.type, amount: self.amountShown(c),
+        stage: closed ? "Closed" : "0" + sn + " " + STAGES[sn - 1].label,
+        step: closed ? S[c.step].title : S[c.step].title,
+        owner: closed ? (c.step === "closed_red" ? "Red light at the CRM" : "Closed by the Area Lead") : self.ownerLabel(c),
+        days: self.daysText(c), overdue: self.overdue(c), open: function () { self.openCase(c.id); }
+      };
+    });
+
+    var cs = cur, csn = this.stageOf(cs), cclosed = this.isClosed(cs);
+    var cstep = S[cs.step];
+    var stepper = STAGES.map(function (s) {
+      var state = s.n < csn ? "done" : (s.n === csn ? "current" : "next");
+      var sub = state === "done" ? "Completed" : (state === "current" ? (cclosed ? "Closed here" : self.daysText(cs)) : s.sub);
+      if (state === "current" && self.overdue(cs)) sub += " · over target";
+      var style = state === "done" ? STEP_DONE : (state === "current" ? (cclosed ? STEP_CLOSED : STEP_CUR) : STEP_NEXT);
+      return { num: "0" + s.n, label: s.label, sub: sub, style: style };
+    });
+    var can = this.canAct(role, cs);
+    var r = this.rule(cs);
+    var waitingText = cstep.owners.indexOf("ORG") >= 0
+      ? "Waiting on " + cs.contact + " (organization). The request is in their space and they were notified."
+      : "Waiting on " + this.ownerLabel(cs) + ". They were notified when it became their turn.";
+    var next = {
+      kicker: cclosed ? "Case closed" : "Next action",
+      title: cstep.title, desc: cstep.desc,
+      owner: "Owner: " + (cclosed ? "" : this.ownerLabel(cs)), hasOwner: !cclosed,
+      canAct: can && !cclosed, waiting: !can && !cclosed, waitingText: waitingText,
+      actions: this.actionsFor(cs).map(function (a, i) { return { label: a.label, style: btnStyle(a.tone, i), run: function () { self.act(cs.id, a); } }; }),
+      isPrincipals: !!cstep.principals, ruleText: r.text, ruleWhy: r.why,
+      cardStyle: can && !cclosed ? CARD_ACTIVE : CARD_IDLE
+    };
+    var canClose = role === cs.al && !cclosed && cs.step !== "red_close";
+    var cv = {
+      org: cs.org, project: cs.project, sector: cs.sector, type: cs.type, amount: this.amountShown(cs) === "—" ? "Amount: from Concept Note" : this.amountShown(cs), al: this.alName(cs),
+      stageLine: cclosed ? "Closed · " + (cs.step === "closed_red" ? "red light" : "by the Area Lead") : "Stage 0" + csn + " · " + STAGES[csn - 1].label,
+      canClose: canClose, confirming: canClose && st.confirmClose, notConfirming: canClose && !st.confirmClose
+    };
+    var tabDefs = [["overview", "Overview"], ["concept", "Concept Note"], ["onepager", "One-Pager"], ["memo", "Memo"], ["legal", "Legal & Trust"], ["impl", "Implementation"], ["activity", "Activity"]];
+    var tabs = tabDefs.map(function (t) { return { label: t[1], style: st.tab === t[0] ? TAB_ON : TAB_OFF, pick: function () { self.setState({ tab: t[0] }); } }; });
+    var cnIn = this.reached(cs, "op_prepare");
+    var intake = [
+      { k: "Organization name", v: cs.org }, { k: "Project name", v: cs.project }, { k: "Sector", v: cs.sector },
+      { k: "Investment type", v: cs.type }, { k: "Point of contact name", v: cs.contact }, { k: "Point of contact email", v: cs.email }];
+    var record = [
+      { k: "Area Lead", v: this.alName(cs) },
+      { k: "Countries", v: cnIn && cs.countries ? cs.countries : "From the Concept Note" },
+      { k: "Requested amount", v: cnIn && cs.amount ? this.fmt(cs.amount) : "From the Concept Note" },
+      { k: "Reviewers", v: cs.reviewers.length ? cs.reviewers.join(", ") : "Not assigned yet" },
+      { k: "CRM decision", v: cs.crm || "Pending" },
+      { k: "Memo score", v: cs.score || "Pending" },
+      { k: "Principals", v: r.text + (cs.principals ? " · " + cs.principals : "") },
+      { k: "Reporting frequency", v: cs.freq || "Set at kickoff" },
+      { k: "Created", v: cs.created }];
+
+    var doc = null;
+    if (!isOrg && st.view === "case" && ["concept", "onepager", "memo", "legal", "impl"].indexOf(st.tab) >= 0) doc = this.caseDoc(st.tab, cs);
+    if (isOrg && st.orgView !== "home") doc = this.orgDoc(st.orgView, org);
+    var showDoc = !!doc;
+    var d = Object.assign({ kicker: "", title: "", meta: "", note: "", emptyText: "", sections: [], canDownload: false, isForm: false, canSubmit: false, submitLabel: "", submittedText: "", download: noop, submit: noop }, doc || {});
+    d.sections = normalize(d.sections);
+    d.hasMeta = !!d.meta; d.hasNote = !!d.note; d.isEmpty = !!d.emptyText;
+    d.isSubmitted = d.isForm && !d.canSubmit && !!d.submittedText;
+
+    var oc = org, ost = this.stageOf(oc);
+    var orgStatus;
+    if (oc.step === "closed_red") orgStatus = "vélezreyes+ has decided not to move forward with this proposal. Laura Méndez has shared the decision with you.";
+    else if (oc.step === "closed_done") orgStatus = "This case has been closed by vélezreyes+.";
+    else if (ost <= 2) orgStatus = "Status: your proposal is being reviewed by vélezreyes+.";
+    else if (ost === 3) orgStatus = "Status: vélezreyes+ is preparing the investment memo.";
+    else if (ost === 4) orgStatus = "Status: legal due diligence is under way.";
+    else orgStatus = "Status: your grant is active. Reports: " + (oc.freq ? oc.freq.toLowerCase() : "set at kickoff") + ".";
+    var openOrg = function (v) { return function () { self.setState({ orgView: v }); }; };
+    var item = function (title, desc, kind, status, view) {
+      var chip = kind === "todo" ? CH_TODO : (kind === "done" ? CH_DONE : (kind === "info" ? CH_INFO : CH_WAIT));
+      var canOpen = kind !== "wait";
+      return { title: title, desc: desc, status: status, chipStyle: chip, canOpen: canOpen, open: openOrg(view), btnLabel: kind === "todo" ? "Start" : "View", btnStyle: btnStyle(null, kind === "todo" ? 0 : 1) };
+    };
+    var k1 = !this.reached(oc, "cn_fill") ? "wait" : (oc.step === "cn_fill" ? "todo" : "done");
+    var k2 = !this.reached(oc, "legal_upload") ? "wait" : (oc.step === "legal_upload" ? "todo" : "done");
+    var k3 = this.reached(oc, "legal_upload") ? "info" : "wait";
+    var k4 = oc.step === "report_due" ? "todo" : ((oc.reports || 0) > 0 ? "done" : "wait");
+    var label = function (k, done) { return k === "todo" ? "To do" : (k === "done" ? done : (k === "info" ? "Links available" : "Not requested yet")); };
+    var orgItems = [
+      item("Concept Note", "Tell vélezreyes+ about the problem, your solution, evidence, budget and team.", k1, label(k1, "Submitted"), "concept"),
+      item("Legal documents", "Upload your legal documents through this space.", k2, label(k2, "Submitted"), "legal"),
+      item("Trust forms", "The Trust approves through its own forms. Fill them in using the links provided.", k3, label(k3, ""), "legal"),
+      item("Progress reports", "Every 6 or 12 months, as agreed at kickoff. The report at month 12 is the final report.", k4, label(k4, "Submitted"), "report")
+    ];
+
+    return {
+      roles: roles, me: me, isOrg: isOrg, isAL: isAL,
+      navStyle: isOrg ? "display: none" : NAV_WRAP, navItems: navItems,
+      mainMax: isOrg ? "900px" : "1240px",
+      isTasks: !isOrg && st.view === "tasks", isPipeline: !isOrg && st.view === "pipeline", isNew: !isOrg && st.view === "new" && isAL, isCase: !isOrg && st.view === "case",
+      tasks: tasks, hasTasks: tasks.length > 0, noTasks: tasks.length === 0,
+      alerts: alerts, hasAlerts: alerts.length > 0,
+      stageCards: stageCards, sectorPills: sectorPills, rows: rows, noRows: rows.length === 0,
+      goNew: function () { self.setState({ view: "new" }); },
+      nc: st.nc, ncError: st.ncError, hasNcError: !!st.ncError,
+      onOrg: this.setNc("org"), onProject: this.setNc("project"), onSector: this.setNc("sector"), onType: this.setNc("type"), onContact: this.setNc("contact"), onEmail: this.setNc("email"),
+      createCase: function () { self.createCase(); }, cancelNew: function () { self.setState({ view: "pipeline", ncError: "" }); },
+      cv: cv, stepper: stepper, next: next, tabs: tabs,
+      isOverview: st.tab === "overview", isActivity: st.tab === "activity",
+      intake: intake, record: record, history: cs.history,
+      backToCases: function () { self.setState({ view: "pipeline", confirmClose: false }); },
+      askClose: function () { self.setState({ confirmClose: true }); },
+      cancelClose: function () { self.setState({ confirmClose: false }); },
+      doClose: function () { self.act(cs.id, { to: "closed_done", close: true, log: "Closed the case", notify: "Case closed by the Area Lead" }); },
+      dlOnePager: function () { self.flash("The One-Pager would download as a Google Doc.", "Download"); },
+      dlMemo: function () { self.flash("The Memo would download as a Google Doc.", "Download"); },
+      showDoc: showDoc, doc: d,
+      orgStatus: orgStatus, orgItems: orgItems,
+      isOrgHome: isOrg && st.orgView === "home", isOrgDoc: isOrg && st.orgView !== "home",
+      orgBack: function () { self.setState({ orgView: "home" }); },
+      toast: st.toast, toastTitle: st.toastTitle, hasToast: !!st.toast
+    };
+  }
+}
+
+dcMount(Component, "tpl", "app");
+</script>
+</body>
+</html>
